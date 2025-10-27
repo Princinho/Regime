@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Menu hebdomadaire – Grande cure d’amaigrissement (images non-Wikipedia)</title>
+<style>
+  :root{
+    --bg:#0b0e13; --card:#121821; --ink:#e9eef6; --muted:#b6c2d2;
+    --accent:#4fd1c5; --chip:#1b2532; --good:#20c997; --warn:#ffc107;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b0e13,#0a1018 60%,#0b0e13);color:var(--ink)}
+  header{padding:32px 20px 12px;max-width:1100px;margin:auto}
+  header h1{margin:0 0 6px;font-size:clamp(22px,3.5vw,36px);letter-spacing:.2px}
+  header p{margin:0;color:var(--muted);max-width:70ch;line-height:1.4}
+  .grid{max-width:1100px;margin:18px auto 60px;padding:0 20px;display:grid;grid-template-columns:repeat(7,minmax(240px,1fr));gap:14px;overflow-x:auto}
+  .card{background:var(--card);border:1px solid #1e2733;border-radius:16px;padding:12px 12px 14px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .day{font-weight:700;letter-spacing:.4px;margin-bottom:6px}
+  .meal{margin-top:8px;border-top:1px dashed #263142;padding-top:8px}
+  .meal h3{margin:6px 0 8px;font-size:16px}
+  .dish{margin:10px 0 12px;padding:10px;border:1px solid #223044;background:#0e141c;border-radius:12px}
+  .dish h4{margin:0 0 8px;font-size:15px}
+  .ing-list{display:grid;grid-template-columns:1fr;gap:8px;margin:4px 0 2px}
+  .ing{display:flex;align-items:center;gap:10px;background:var(--chip);border:1px solid #273346;border-radius:12px;padding:6px}
+  .ing img{width:40px;height:40px;object-fit:cover;border-radius:10px;border:1px solid #324154;background:#0a0f15}
+  .ing .meta{display:flex;flex-direction:column;line-height:1.15}
+  .ing .name{font-size:14px}
+  .ing .qty{font-size:12px;color:var(--muted)}
+  .ing .tools{margin-left:auto;display:flex;gap:6px}
+  .btn{cursor:pointer;border:none;border-radius:10px;padding:6px 10px;background:#182231;color:var(--ink);border:1px solid #2a3a4e;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#1c293b}
+  .how{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.35}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+  .chip{font-size:11px;padding:6px 8px;border-radius:999px;background:#13202c;border:1px solid #2a3a4e;color:var(--muted)}
+  .legend{max-width:1100px;margin:8px auto 0;padding:0 20px 18px;color:var(--muted);font-size:13px}
+  footer{max-width:1100px;margin:0 auto 70px;padding:0 20px}
+  .note{background:#10202a;border:1px solid #204150;border-radius:14px;padding:12px;color:#cfe9f1;font-size:13px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .kcal{color:var(--good);font-weight:600}
+  .prot{color:var(--warn);font-weight:600}
+  @media (max-width:1100px){
+    .grid{grid-template-columns:repeat(1,minmax(280px,1fr))}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Menu hebdomadaire — grande cure d’amaigrissement (≈1 000 kcal / 75 g protides)</h1>
+  <p>Images d’ingrédients servies par <b>source.unsplash.com</b> (pas de Wikipédia). Les URLs pointent <em>directement</em> vers des fichiers image. Un fallback s’affiche si nécessaire.</p>
+  <div class="chips">
+    <span class="chip">Cuissons: grillé, vapeur, bouilli, sauté court</span>
+    <span class="chip">Assaisonnement: oignon, tomate, citron, herbes</span>
+    <span class="chip">Sans friture profonde • Peu de sel • Eau hors repas</span>
+  </div>
+</header>
+
+<section class="legend">
+  <p><b>Astuce :</b> clique sur 🖼️ pour ouvrir l’image (même URL), ou sur 🔍 pour lancer une recherche si tu veux autre chose.</p>
+</section>
+
+<section class="grid" id="week"></section>
+
+<footer>
+  <div class="note">
+    <p><b>Rappels</b> : peser les aliments, éviter l’alcool, garder 70–80 g de protides/jour, cure limitée à 2 mois maximum (pause ensuite). Adapter si diabète; éviter en cas d’insuffisance rénale.</p>
+  </div>
+</footer>
+
+<script>
+/* Fallback neutre si une image échoue */
+const PLACEHOLDER = "https://placehold.co/80x80?text=+";
+
+/* Fabrique une URL d’image Unsplash par mot-clé */
+const U = (q, size=80)=>`https://source.unsplash.com/${size}x${size}/?${encodeURIComponent(q)}`;
+/* Version zoom (pour le lien plein écran) */
+const U_BIG = (q)=>`https://source.unsplash.com/800x800/?${encodeURIComponent(q)}`;
+
+/* Dictionnaire de mots-clés par ingrédient (sans Wikipédia) */
+const IMG = {
+  "boeuf": U("beef raw"),
+  "mouton": U("lamb meat raw"),
+  "cheval": U("horse meat raw"),
+  "gibier": U("venison steak raw"),
+  "poulet": U("chicken breast raw"),
+  "foie": U("beef liver raw"),
+  "rognons": U("beef kidneys raw"),
+  "poisson_frais": U("tilapia raw fish"),
+  "poisson_seche": U("dried fish stockfish"),
+  "bifaga": U("dried fish africa"),
+  "crevettes": U("raw shrimp"),
+  "oeufs": U("eggs"),
+  "riz": U("white rice bowl"),
+  "farine_mais": U("cornmeal polenta"),
+  "farine_manioc": U("cassava flour"),
+  "foufou": U("fufu african food"),
+  "plantain": U("plantain"),
+  "patate_douce": U("sweet potato"),
+  "igname": U("yam tuber"),
+  "pomme_de_terre": U("potato"),
+  "macabo": U("cocoyam taro root"),
+  "manioc_tubercule": U("cassava root"),
+  "haricots_secs": U("dried beans assortment"),
+  "graines_courge": U("pumpkin seeds"),
+  "arachides": U("peanuts"),
+  "sesame": U("sesame seeds"),
+  "oignons": U("onion"),
+  "tomates": U("tomatoes"),
+  "chou": U("cabbage"),
+  "champignons": U("mushrooms"),
+  "gombo": U("okra"),
+  "feuilles_manioc": U("cassava leaves"),
+  "feuilles_folon": U("amaranth leaves"),
+  "feuilles_elok": U("pumpkin leaves"),
+  "feuilles_zon": U("leafy greens"),
+  "feuilles_courge": U("pumpkin leaves"),
+  "poireau": U("leek"),
+  "laitue": U("lettuce"),
+  "carotte": U("carrot"),
+  "citron": U("lemon"),
+  "orange": U("orange fruit"),
+  "mandarine": U("tangerine"),
+  "pamplemousse": U("grapefruit"),
+  "mangue": U("mango"),
+  "ananas": U("pineapple"),
+  "papaye": U("papaya"),
+  "barbadine": U("giant granadilla"),
+  "noix_palme": U("oil palm fruit"),
+  "amandes_mangue_sauvage": U("ogbono seeds")
+};
+
+/* Lien de recherche d’images (si tu veux changer) */
+const SEARCH = (name)=>`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}`;
+
+/* Plan de la semaine (identique au précédent) */
+const PLAN = [
+  { jour:"Lundi", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Bœuf grillé + riz sec et tomates", ing:[
+        ["Bœuf maigre","boeuf","130 g"],
+        ["Riz blanc sec","riz","30 g"],
+        ["Graines de courge (concassées)","graines_courge","16 g"],
+        ["Tomates","tomates","240 g"],
+        ["Oignon","oignons","40 g"],
+        ["Ananas (dessert)","ananas","75 g"]
+      ],
+      how:"Cuire le riz (absorption). Saisir le bœuf en lamelles (poêle anti-adhésive), sel très modéré. Sauté court tomate-oignon. Graines de courge torréfiées à sec."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Crevettes sautées, plantain et courge", ing:[
+        ["Crevettes décortiquées","crevettes","145 g"],
+        ["Plantain (mûr, vapeur)","plantain","95 g"],
+        ["Courge/légume de saison","feuilles_courge","190 g"],
+        ["Amandes de mangue sauvage (concassées)","amandes_mangue_sauvage","13 g"],
+        ["Mangue (dessert)","mangue","1 fruit"]
+      ],
+      how:"Pocher les crevettes puis les saisir 1–2 min avec un filet de jus de citron. Plantain vapeur. Courge en dés, vapeur puis sauté minute."}
+    ]}
+  ]},
+  { jour:"Mardi", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Rognons sautés, champignons et farine de manioc", ing:[
+        ["Rognons de bœuf parés","rognons","175 g"],
+        ["Champignons","champignons","165 g"],
+        ["Arachides (poudre)","arachides","16 g"],
+        ["Farine de manioc (bouillie)","farine_manioc","30 g"],
+        ["Papaye (dessert)","papaye","90 g"]
+      ],
+      how:"Dégorger rognons, rincer, saisir 3–4 min. Sauter les champignons. Lier le jus avec arachide. Servir avec bouillie de manioc."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Poisson poché et feuilles (tege/macabo), igname", ing:[
+        ["Poisson frais","poisson_frais","100 g"],
+        ["Feuilles de tege / macabo","feuilles_elok","220 g"],
+        ["Graines de courge","graines_courge","16 g"],
+        ["Igname (vapeur)","igname","95 g"],
+        ["Orange (dessert)","orange","1"]
+      ],
+      how:"Pocher le poisson (citron/poivre). Feuilles hachées à feu doux, lier avec courge pilée. Igname vapeur."}
+    ]}
+  ]},
+  { jour:"Mercredi", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Poulet, patate douce et chou", ing:[
+        ["Poulet (blanc)","poulet","100 g"],
+        ["Patate douce","patate_douce","85 g"],
+        ["Arachides (poudre)","arachides","16 g"],
+        ["Chou","chou","145 g"],
+        ["Mandarine (dessert)","mandarine","1"]
+      ],
+      how:"Griller le poulet. Patate douce vapeur. Chou sauté court avec oignon, lier avec une cuillère d’arachide."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Stockfish, foufou de maïs et folon", ing:[
+        ["Stockfish (réhydraté)","poisson_seche","45 g"],
+        ["Farine de maïs (ou foufou 90 g)","farine_mais","30 g"],
+        ["Arachides (poudre)","arachides","15 g"],
+        ["Feuilles de folon (amarante)","feuilles_folon","115 g"],
+        ["Pamplemousse (dessert)","pamplemousse","1/2"]
+      ],
+      how:"Dessaler et mijoter le stockfish. Préparer une petite boule de foufou. Folon haché, étuvé, lié à l’arachide."}
+    ]}
+  ]},
+  { jour:"Jeudi", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Gibier, plantain mûr, feuilles de manioc", ing:[
+        ["Gibier maigre","gibier","160 g"],
+        ["Plantain mûr (vapeur)","plantain","95 g"],
+        ["Feuilles de manioc","feuilles_manioc","100 g"],
+        ["Noix de palme (pulpe)","noix_palme","65 g"],
+        ["Ananas (dessert)","ananas","75 g"]
+      ],
+      how:"Saisir le gibier en dés. Feuilles de manioc longuement cuites, finir avec un peu de pulpe de palme. Plantain vapeur."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Omelette protéinée, gombo et manioc", ing:[
+        ["Œufs (2 entiers + 3 blancs)","oeufs","5 unités"],
+        ["Champignons","champignons","55 g"],
+        ["Gombo (fruits)","gombo","60 g"],
+        ["Oignon","oignons","50 g"],
+        ["Farine/foufou de manioc","farine_manioc","30–90 g"],
+        ["Sésame","sesame","15 g"],
+        ["Papaye (dessert)","papaye","90 g"]
+      ],
+      how:"Omelette moelleuse (très peu d’huile). Gombo sauté minute. Champignons poêlés. Parsemer de sésame. Petite portion de manioc."}
+    ]}
+  ]},
+  { jour:"Vendredi", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Poisson frais, macabo, gombo et tomates", ing:[
+        ["Poisson frais","poisson_frais","150 g"],
+        ["Macabo (cocoyam)","macabo","75 g"],
+        ["Gombo","gombo","90 g"],
+        ["Tomates","tomates","160 g"],
+        ["Graines de courge","graines_courge","16 g"],
+        ["Pamplemousse (dessert)","pamplemousse","1/2"]
+      ],
+      how:"Pocher le poisson. Macabo vapeur. Gombo + tomate en sauté rapide, lier avec courge pilée."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Poisson séché (Bifaga), riz sec et feuilles d’elok", ing:[
+        ["Poisson séché (Bifaga)","bifaga","100 g"],
+        ["Riz blanc sec","riz","25 g"],
+        ["Feuilles d’elok (courges)","feuilles_elok","225 g"],
+        ["Arachides (poudre)","arachides","16 g"],
+        ["Goyave (dessert)","mangue","2 (image de substitution)"]
+      ],
+      how:"Réhydrater et mijoter le poisson séché. Riz par absorption. Feuilles d’elok étuvées, liées à l’arachide."}
+    ]}
+  ]},
+  { jour:"Samedi", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Cheval, chou et manioc", ing:[
+        ["Cheval (maigre)","cheval","160 g"],
+        ["Chou","chou","145 g"],
+        ["Arachides (poudre)","arachides","16 g"],
+        ["Manioc (tubercules, vapeur)","manioc_tubercule","75 g"],
+        ["Orange (dessert)","orange","1"]
+      ],
+      how:"Saisir le cheval en tranches fines. Chou sauté court (oignon). Manioc en tronçons vapeur."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Foie, feuilles de manioc et foufou", ing:[
+        ["Foie","foie","100 g"],
+        ["Feuilles de manioc","feuilles_manioc","100 g"],
+        ["Noix de palme (pulpe)","noix_palme","65 g"],
+        ["Farine/foufou de manioc","farine_manioc","30–90 g"],
+        ["Banane douce (dessert)","plantain","1 petite (image de banane/plantain)"]
+      ],
+      how:"Saisir le foie rapidement (rosé). Feuilles de manioc mijotées, finition pulpe de palme. Petite portion de foufou."}
+    ]}
+  ]},
+  { jour:"Dimanche", repas:[
+    { nom:"Déjeuner", plats:[
+      { titre:"Mouton, haricots secs, tomate et maïs", ing:[
+        ["Mouton (maigre)","mouton","120 g"],
+        ["Haricots secs (trempés)","haricots_secs","25 g"],
+        ["Tomates","tomates","320 g"],
+        ["Farine ou foufou de maïs","farine_mais","30–90 g"],
+        ["Mandarine (dessert)","mandarine","1"]
+      ],
+      how:"Griller le mouton. Ragoût de haricots (trempés veille) sans excès d’huile. Sauce tomate légère. Petite portion de maïs."}
+    ]},
+    { nom:"Dîner", plats:[
+      { titre:"Poisson Bilolo, igname et assortiments de feuilles", ing:[
+        ["Poisson Bilolo (séché)","poisson_seche","45 g"],
+        ["Igname (vapeur)","igname","95 g"],
+        ["Feuilles de manioc","feuilles_manioc","50 g"],
+        ["Feuilles de courge","feuilles_courge","60 g"],
+        ["Feuilles de zon","feuilles_zon","50 g"],
+        ["Noix de palme (pulpe)","noix_palme","65 g"],
+        ["Barbadine (dessert)","barbadine","70 g"]
+      ],
+      how:"Bilolo réhydraté et mijoté. Trio de feuilles étuvées, finition pulpe de palme. Igname vapeur. Dessert barbadine (ou papaye)."}
+    ]}
+  ]}
+];
+
+/* Génération UI */
+const root = document.getElementById('week');
+
+const makeIng = ([name,key,qty])=>{
+  const img = IMG[key] || U("ingredient");
+  const imgBig = U_BIG(name);
+  const search = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}`;
+  return `
+    <div class="ing">
+      <a href="${imgBig}" target="_blank" rel="noopener" title="Ouvrir l’image">
+        <img src="${img}" alt="${name}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+      </a>
+      <div class="meta">
+        <div class="name"><a href="${imgBig}" target="_blank" rel="noopener">${name}</a></div>
+        <div class="qty">${qty}</div>
+      </div>
+      <div class="tools">
+        <a class="btn" href="${imgBig}" target="_blank" rel="noopener" title="Ouvrir l’image">🖼️ Image</a>
+        <a class="btn" href="${search}" target="_blank" rel="noopener" title="Chercher d’autres images">🔍 Rechercher</a>
+      </div>
+    </div>`;
+};
+
+const makeDish = (d)=>`
+  <div class="dish">
+    <h4>${d.titre}</h4>
+    <div class="ing-list">
+      ${d.ing.map(makeIng).join("")}
+    </div>
+    <div class="how"><b>Préparation :</b> ${d.how}</div>
+  </div>`;
+
+const makeMeal = (r)=>`
+  <div class="meal">
+    <h3>${r.nom}</h3>
+    ${r.plats.map(makeDish).join("")}
+  </div>`;
+
+const makeDay = (d)=>`
+  <article class="card">
+    <div class="day">${d.jour}</div>
+    ${d.repas.map(makeMeal).join("")}
+  </article>`;
+
+root.innerHTML = PLAN.map(makeDay).join("");
+</script>
+</body>
+</html>
