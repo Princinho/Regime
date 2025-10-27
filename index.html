@@ -3,81 +3,149 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Menu hebdomadaire – Grande cure d’amaigrissement (images non-Wikipedia)</title>
+<title>Menu hebdomadaire – Grande cure d’amaigrissement (responsive)</title>
 <style>
   :root{
     --bg:#0b0e13; --card:#121821; --ink:#e9eef6; --muted:#b6c2d2;
     --accent:#4fd1c5; --chip:#1b2532; --good:#20c997; --warn:#ffc107;
+    --ring:#2a3a4e;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b0e13,#0a1018 60%,#0b0e13);color:var(--ink)}
-  header{padding:32px 20px 12px;max-width:1100px;margin:auto}
-  header h1{margin:0 0 6px;font-size:clamp(22px,3.5vw,36px);letter-spacing:.2px}
-  header p{margin:0;color:var(--muted);max-width:70ch;line-height:1.4}
-  .grid{max-width:1100px;margin:18px auto 60px;padding:0 20px;display:grid;grid-template-columns:repeat(7,minmax(240px,1fr));gap:14px;overflow-x:auto}
-  .card{background:var(--card);border:1px solid #1e2733;border-radius:16px;padding:12px 12px 14px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-  .day{font-weight:700;letter-spacing:.4px;margin-bottom:6px}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0b0e13,#0a1018 60%,#0b0e13);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  header{padding:clamp(16px,3vw,32px) 16px 8px;max-width:1200px;margin:auto}
+  header h1{margin:0 0 8px;font-size:clamp(20px,4.5vw,36px);letter-spacing:.2px}
+  header p{margin:0;color:var(--muted);max-width:75ch;line-height:1.55}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+  .chip{font-size:12px;padding:6px 10px;border-radius:999px;background:#13202c;border:1px solid var(--ring);color:var(--muted)}
+
+  .legend{max-width:1200px;margin:4px auto 10px;padding:0 16px 0;color:var(--muted);font-size:14px}
+
+  /* Grille responsive : carte ≥ 280px, s'empile automatiquement */
+  .grid{
+    max-width:1200px;margin:10px auto 70px;padding:0 16px;
+    display:grid;gap:14px;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  }
+
+  /* Carte / Accordéon (mobile : <details>) */
+  .card{
+    background:var(--card);border:1px solid #1e2733;border-radius:16px;
+    padding:0;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.24)
+  }
+  details.card > summary{
+    list-style:none;cursor:pointer;user-select:none;
+    padding:14px 14px;display:flex;align-items:center;gap:10px;
+    font-weight:700;letter-spacing:.3px;
+  }
+  details.card > summary::-webkit-details-marker{display:none}
+  .summary-badge{
+    margin-left:auto;color:var(--muted);font-size:12px;background:#0f1720;border:1px solid var(--ring);
+    padding:4px 8px;border-radius:999px
+  }
+  .content{padding:10px 12px 14px}
+
   .meal{margin-top:8px;border-top:1px dashed #263142;padding-top:8px}
-  .meal h3{margin:6px 0 8px;font-size:16px}
+  .meal h3{margin:6px 0 8px;font-size:clamp(15px,2.8vw,17px)}
   .dish{margin:10px 0 12px;padding:10px;border:1px solid #223044;background:#0e141c;border-radius:12px}
-  .dish h4{margin:0 0 8px;font-size:15px}
-  .ing-list{display:grid;grid-template-columns:1fr;gap:8px;margin:4px 0 2px}
-  .ing{display:flex;align-items:center;gap:10px;background:var(--chip);border:1px solid #273346;border-radius:12px;padding:6px}
-  .ing img{width:40px;height:40px;object-fit:cover;border-radius:10px;border:1px solid #324154;background:#0a0f15}
-  .ing .meta{display:flex;flex-direction:column;line-height:1.15}
-  .ing .name{font-size:14px}
+  .dish h4{margin:0 0 8px;font-size:clamp(14px,2.6vw,16px)}
+
+  .ing-list{display:grid;gap:8px;margin:4px 0 2px;
+    grid-template-columns:1fr}
+  /* À partir de 520px de largeur carte, deux colonnes d’ingrédients */
+  @container (min-width:520px){
+    .ing-list{grid-template-columns:1fr 1fr}
+  }
+
+  /* Container queries via @container : on crée un conteneur */
+  .dish{container-type:inline-size}
+
+  .ing{display:flex;align-items:center;gap:10px;background:var(--chip);border:1px solid #273346;border-radius:12px;padding:8px}
+  .ing img{
+    width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid #324154;background:#0a0f15;
+    flex:0 0 auto
+  }
+  .ing .meta{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .ing .name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ing .qty{font-size:12px;color:var(--muted)}
-  .ing .tools{margin-left:auto;display:flex;gap:6px}
-  .btn{cursor:pointer;border:none;border-radius:10px;padding:6px 10px;background:#182231;color:var(--ink);border:1px solid #2a3a4e;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .ing .tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .btn{
+    cursor:pointer;border:none;border-radius:10px;padding:8px 12px;background:#182231;color:var(--ink);
+    border:1px solid var(--ring);font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px
+  }
   .btn:hover{background:#1c293b}
-  .how{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.35}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
-  .chip{font-size:11px;padding:6px 8px;border-radius:999px;background:#13202c;border:1px solid #2a3a4e;color:var(--muted)}
-  .legend{max-width:1100px;margin:8px auto 0;padding:0 20px 18px;color:var(--muted);font-size:13px}
-  footer{max-width:1100px;margin:0 auto 70px;padding:0 20px}
-  .note{background:#10202a;border:1px solid #204150;border-radius:14px;padding:12px;color:#cfe9f1;font-size:13px}
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
+  .how{margin-top:10px;color:var(--muted);font-size:14px;line-height:1.5}
+
+  footer{max-width:1200px;margin:0 auto 70px;padding:0 16px}
+  .note{background:#10202a;border:1px solid #204150;border-radius:14px;padding:12px;color:#cfe9f1;font-size:14px}
+
   .kcal{color:var(--good);font-weight:600}
   .prot{color:var(--warn);font-weight:600}
-  @media (max-width:1100px){
-    .grid{grid-template-columns:repeat(1,minmax(280px,1fr))}
+
+  /* Petits écrans */
+  @media (max-width:720px){
+    .ing img{width:40px;height:40px}
+    .btn{padding:8px 10px}
+  }
+
+  /* Grands écrans : densifie la grille d’ingrédients */
+  @media (min-width:1100px){
+    .ing-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+  /* Préférences de thème système */
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f7f9fc; --card:#ffffff; --ink:#0c1420; --muted:#4a5b70; --chip:#f2f5f9; }
+    body{background:linear-gradient(180deg,#f0f4fb,#ffffff 60%,#f7f9fc)}
+  }
+
+  /* Impression propre */
+  @media print{
+    body{background:#fff;color:#000}
+    .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+    .btn,.chips,.legend,.note{display:none}
+    .grid{grid-template-columns:repeat(2,1fr);gap:10px}
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>Menu hebdomadaire — grande cure d’amaigrissement (≈1 000 kcal / 75 g protides)</h1>
-  <p>Images d’ingrédients servies par <b>source.unsplash.com</b> (pas de Wikipédia). Les URLs pointent <em>directement</em> vers des fichiers image. Un fallback s’affiche si nécessaire.</p>
+  <h1>Menu hebdomadaire — grande cure d’amaigrissement</h1>
+  <p>Plan 7 jours (≈ <span class="kcal">1 000 kcal/j</span>, ≈ <span class="prot">70–80 g protides/j</span>) avec plats pratiques. Images non-Wikipedia, chargement différé, et carte repliable sur mobile.</p>
   <div class="chips">
     <span class="chip">Cuissons: grillé, vapeur, bouilli, sauté court</span>
     <span class="chip">Assaisonnement: oignon, tomate, citron, herbes</span>
-    <span class="chip">Sans friture profonde • Peu de sel • Eau hors repas</span>
+    <span class="chip">Peu de sel • Sans friture profonde • Eau hors repas</span>
   </div>
 </header>
 
 <section class="legend">
-  <p><b>Astuce :</b> clique sur 🖼️ pour ouvrir l’image (même URL), ou sur 🔍 pour lancer une recherche si tu veux autre chose.</p>
+  <p><b>Astuce :</b> appuie sur le nom du jour pour déployer/plier (mobile). Cliques sur 🖼️ pour l’image plein écran, 🔍 pour rechercher une autre image.</p>
 </section>
 
 <section class="grid" id="week"></section>
 
 <footer>
   <div class="note">
-    <p><b>Rappels</b> : peser les aliments, éviter l’alcool, garder 70–80 g de protides/jour, cure limitée à 2 mois maximum (pause ensuite). Adapter si diabète; éviter en cas d’insuffisance rénale.</p>
+    <p><b>Rappels</b> : peser les aliments, éviter l’alcool, conserver l’apport protéique, et limiter cette cure à 2 mois consécutifs maximum (pause ensuite).</p>
   </div>
 </footer>
 
 <script>
-/* Fallback neutre si une image échoue */
-const PLACEHOLDER = "https://placehold.co/80x80?text=+";
-
-/* Fabrique une URL d’image Unsplash par mot-clé */
+/* ==== Images : non-Wikipedia (Unsplash) ==== */
+const PLACEHOLDER = "https://placehold.co/80x80?text=%20";
 const U = (q, size=80)=>`https://source.unsplash.com/${size}x${size}/?${encodeURIComponent(q)}`;
-/* Version zoom (pour le lien plein écran) */
-const U_BIG = (q)=>`https://source.unsplash.com/800x800/?${encodeURIComponent(q)}`;
+const U_BIG = (q)=>`https://source.unsplash.com/1200x800/?${encodeURIComponent(q)}`;
 
-/* Dictionnaire de mots-clés par ingrédient (sans Wikipédia) */
+/* Dictionnaire de mots-clés par ingrédient */
 const IMG = {
   "boeuf": U("beef raw"),
   "mouton": U("lamb meat raw"),
@@ -87,7 +155,7 @@ const IMG = {
   "foie": U("beef liver raw"),
   "rognons": U("beef kidneys raw"),
   "poisson_frais": U("tilapia raw fish"),
-  "poisson_seche": U("dried fish stockfish"),
+  "poisson_seche": U("dried fish africa"),
   "bifaga": U("dried fish africa"),
   "crevettes": U("raw shrimp"),
   "oeufs": U("eggs"),
@@ -130,10 +198,10 @@ const IMG = {
   "amandes_mangue_sauvage": U("ogbono seeds")
 };
 
-/* Lien de recherche d’images (si tu veux changer) */
+/* Recherche d’images alternative */
 const SEARCH = (name)=>`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}`;
 
-/* Plan de la semaine (identique au précédent) */
+/* ===== Plan de la semaine (mêmes recettes et quantités) ===== */
 const PLAN = [
   { jour:"Lundi", repas:[
     { nom:"Déjeuner", plats:[
@@ -238,7 +306,7 @@ const PLAN = [
       ],
       how:"Pocher le poisson. Macabo vapeur. Gombo + tomate en sauté rapide, lier avec courge pilée."}
     ]},
-    { nom:"Dîner", plats:[
+    { nom:"Dîner", repasId:"v-ven", plats:[
       { titre:"Poisson séché (Bifaga), riz sec et feuilles d’elok", ing:[
         ["Poisson séché (Bifaga)","bifaga","100 g"],
         ["Riz blanc sec","riz","25 g"],
@@ -246,7 +314,7 @@ const PLAN = [
         ["Arachides (poudre)","arachides","16 g"],
         ["Goyave (dessert)","mangue","2 (image de substitution)"]
       ],
-      how:"Réhydrater et mijoter le poisson séché. Riz par absorption. Feuilles d’elok étuvées, liées à l’arachide."}
+      how:"Réhydrater et mijoté le poisson séché. Riz par absorption. Feuilles d’elok étuvées, liées à l’arachide."}
     ]}
   ]},
   { jour:"Samedi", repas:[
@@ -297,51 +365,77 @@ const PLAN = [
   ]}
 ];
 
-/* Génération UI */
+/* ==== Génération UI ==== */
 const root = document.getElementById('week');
 
-const makeIng = ([name,key,qty])=>{
+function cardSummary(text, count){
+  const s = document.createElement('summary');
+  s.innerHTML = `<span>${text}</span><span class="summary-badge">${count} repas</span>`;
+  return s;
+}
+function makeIng([name,key,qty]){
   const img = IMG[key] || U("ingredient");
   const imgBig = U_BIG(name);
   const search = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}`;
   return `
     <div class="ing">
       <a href="${imgBig}" target="_blank" rel="noopener" title="Ouvrir l’image">
-        <img src="${img}" alt="${name}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+        <img src="${img}" alt="${name}" loading="lazy" decoding="async"
+             onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
       </a>
       <div class="meta">
         <div class="name"><a href="${imgBig}" target="_blank" rel="noopener">${name}</a></div>
         <div class="qty">${qty}</div>
       </div>
       <div class="tools">
-        <a class="btn" href="${imgBig}" target="_blank" rel="noopener" title="Ouvrir l’image">🖼️ Image</a>
-        <a class="btn" href="${search}" target="_blank" rel="noopener" title="Chercher d’autres images">🔍 Rechercher</a>
+        <a class="btn" href="${imgBig}" target="_blank" rel="noopener">🖼️ Image</a>
+        <a class="btn" href="${search}" target="_blank" rel="noopener">🔍 Rechercher</a>
       </div>
     </div>`;
-};
+}
+function makeDish(d){
+  return `
+    <div class="dish">
+      <h4>${d.titre}</h4>
+      <div class="ing-list">
+        ${d.ing.map(makeIng).join("")}
+      </div>
+      <div class="how"><b>Préparation :</b> ${d.how}</div>
+    </div>`;
+}
+function makeMeal(r){
+  return `
+    <div class="meal">
+      <h3>${r.nom}</h3>
+      ${r.plats.map(makeDish).join("")}
+    </div>`;
+}
+function makeDay(d){
+  const el = document.createElement('details');
+  el.className = 'card';
+  // Par défaut : ouverts sur desktop, repliés sur mobile (JS adaptera ensuite)
+  el.open = true;
+  el.appendChild(cardSummary(d.jour, d.repas.length));
+  const content = document.createElement('div');
+  content.className = 'content';
+  content.innerHTML = d.repas.map(makeMeal).join("");
+  el.appendChild(content);
+  return el;
+}
 
-const makeDish = (d)=>`
-  <div class="dish">
-    <h4>${d.titre}</h4>
-    <div class="ing-list">
-      ${d.ing.map(makeIng).join("")}
-    </div>
-    <div class="how"><b>Préparation :</b> ${d.how}</div>
-  </div>`;
+root.innerHTML = "";
+PLAN.forEach(day => root.appendChild(makeDay(day)));
 
-const makeMeal = (r)=>`
-  <div class="meal">
-    <h3>${r.nom}</h3>
-    ${r.plats.map(makeDish).join("")}
-  </div>`;
-
-const makeDay = (d)=>`
-  <article class="card">
-    <div class="day">${d.jour}</div>
-    ${d.repas.map(makeMeal).join("")}
-  </article>`;
-
-root.innerHTML = PLAN.map(makeDay).join("");
+/* Replie les jours par défaut si petit écran pour réduire le scroll */
+const mq = window.matchMedia("(max-width: 720px)");
+function toggleAccordions(e){
+  const isSmall = e.matches;
+  document.querySelectorAll("details.card").forEach((d,i)=>{
+    d.open = !isSmall || i===0; // sur mobile : n’ouvrir que le 1er par défaut
+  });
+}
+toggleAccordions(mq);
+mq.addEventListener("change", toggleAccordions);
 </script>
 </body>
 </html>
